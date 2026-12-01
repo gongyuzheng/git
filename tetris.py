@@ -8,6 +8,8 @@ height = column * block_size
 '''
 初始化界面的大小
 '''
+time_update = 500 #时间刷新的间隔常量定义为五百毫秒，也就是方块变换时间为五百毫秒一次
+
 pattern_list = {
     "0": [(0,0), (1,0), (0,1), (1,1)],    # 2×2正方形
     "S": [(1,0), (2,0), (0,1), (1,1)],    # S形：上排右两格，下排左两格
@@ -18,7 +20,21 @@ pattern_list = {
     "Z": [(0,0), (1,0), (1,1), (2,1)],    # Z形：上排左两格，下排右两格
 }
 
-"""各个图形相较于设定原点的左上角的相对位置"""
+"""
+各个图形相较于设定原点的左上角的相对位置
+结果外部用字典保存字母信息，字典内部用列表加元组保存每个字母的具体坐标
+"""
+
+pattern_list_color = {
+    "0":"blue",
+    "S":"yellow",
+    "T":"red",
+    "I":"green",
+    "L":"orange",
+    "J":"purple",
+    "Z":"pink"
+    '''给每个图形定义不同的颜色，并用字典保存，让画板可以通过索引调用'''
+}
 
 def draw_block(canvas,c,r,color="white"):
     x0 = c*block_size
@@ -42,12 +58,13 @@ def draw_background(canvas):
 '''
 用循环画出基础界面的背景
 '''
-def draw_pattern(canvas,r,c,pattern_list,colorp = "purple"):
+
+def draw_pattern(canvas,r,c,pattern_list,color):
     """绘制图案
     r:图案所定原点所在的行
     c:图案所定原点所在的列
     pattern_list:图案各个方格相对所定原点所处的位置
-    图案颜色统一定为紫色
+    每个图案定义不同颜色
     """
     for block in pattern_list:
         block_c,block_r = block
@@ -56,7 +73,7 @@ def draw_pattern(canvas,r,c,pattern_list,colorp = "purple"):
         #根据相对位置以及所定原点的坐标得到绝对位置，从而获得点位的绝对位置来渲染图案
         if 0<=r<row and 0<=c<column:
             #只有在范围内的图案才渲染
-            draw_block(canvas,ci,ri,color = colorp)
+            draw_block(canvas,ci,ri,color)
 
 
 
@@ -66,11 +83,41 @@ window = tk.Tk()#构建窗口对象
 canvas = tk.Canvas(window,width=width,height=height)
 canvas.pack()#放置画板
 draw_background(canvas)#调用画背景方法
-draw_pattern(canvas, 3, 3, pattern_list['0'])
-draw_pattern(canvas, 3, 8, pattern_list['S'])
-draw_pattern(canvas, 3, 13, pattern_list['T'])
-draw_pattern(canvas, 8, 3, pattern_list['I'])
-draw_pattern(canvas, 8, 8, pattern_list['L'])
-draw_pattern(canvas, 8, 13, pattern_list['J'])
-draw_pattern(canvas, 5, 18, pattern_list['Z'])
+
+def draw_block_motion(canvas,block,direction=[0,0]):
+    '''
+    canvas:画板对象
+    block:俄罗斯方块对象
+    direction:移动的方向默认为0,0也就是不移动
+    '''
+    shape = block['kind']  #获取方块的类型
+    c,r = block['initial']  #获取方块的起始坐标
+    coordinate = block['coordinate']  #获取方块的新坐标
+
+    
+    dc,dr = direction  #把方向分别用dc,dr行移动量，列移动量接收
+    new_c,new_r = dc+c ,dr+r  #计算出下一个时间状态的新坐标
+    block['initial'] = [new_c,new_r]  #将方块的起始更新成新的坐标
+    draw_pattern(canvas,new_r,new_c,coordinate,pattern_list_color[shape])
+    #最后调用绘制图案的方法完成方块的更新
+test_block ={
+    'kind':'0',  #方块的类型
+    'coordinate':pattern_list["0"],  #方块的具体坐标位置
+    'initial':[5,3]  #方块初始下落位置
+}
+'''用字典保存一个测试方块的类型，让其从指定位置下落'''
+
+
+def refresh():
+    canvas.delete("all")  #先清空所有的内容
+    draw_background(canvas)  #重新绘制画板
+    window.update()  #重复执行对窗口的命令
+
+    down =[0,1]  #每次向下移动一个方块的距离
+    draw_block_motion(canvas,test_block,down)  #调用移动方法绘制新的方块位置
+
+    window.after(time_update,refresh)  #不断递归执行对窗口的定时刷新
+
+refresh()  #调用窗口刷新的的方法
+
 window.mainloop()
