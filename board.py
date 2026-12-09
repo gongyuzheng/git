@@ -57,3 +57,16 @@ class Canvas:
         self.draw_pattern(canvas, new_r, new_c, coordinate, config.pattern_list_color[shape])
         # 最后调用绘制图案的方法完成方块的更新
         return block
+    def is_valid_position(self, block, new_cr):
+    # 判断方块移动到 new_cr 后，是否仍在棋盘范围内
+        for block_c,block_r in block["pattern_list"]:
+            new_c = block_c + new_cr[0] 
+            new_r = block_r + new_cr[1]
+            #原点移动后其他方块的新坐标
+            if new_c >= config.column or new_c < 0 or new_r >= config.row or new_r < 0:
+                return False
+            #但凡有一个越界，直接返回false
+            
+        return True#遍历完所有方块没问题后，返回true
+
+    

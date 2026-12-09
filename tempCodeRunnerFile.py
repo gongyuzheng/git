@@ -1,0 +1,1 @@
+canvas.create_rectangle(x0,y0,x1,y1,fill = color,outline="black",width=2)
