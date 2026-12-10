@@ -10,6 +10,7 @@ class Tetris:
         self.current_block = None  #将下落的方块初始化为空
         self.window.bind("<Left>", self.move_left)
         self.window.bind("<Right>", self.move_right)
+        self.window.bind("<Down>",self.move_down)
 
     def refresh(self):
         self.canvas.canvas.delete("all")  # 先清空所有的内容
@@ -21,8 +22,12 @@ class Tetris:
             self.current_block = block_obj.generate_block()
             self.canvas.draw_block_motion(self.canvas, self.current_block,[0,0])
             
+            
         else:
-            self.current_block = self.canvas.draw_block_motion(self.canvas.canvas, self.current_block,[0,1])
+            if self.canvas.is_valid_position(self.current_block,self.current_block['cr']):
+                self.current_block = self.canvas.draw_block_motion(self.canvas.canvas, self.current_block,[0,1])
+            else:
+                self.current_block=None
         self.window.update() 
         self.window.after(config.time_update, self.refresh) # 不断递归执行对窗口的定时刷新
     def move_left(self,event):
@@ -39,6 +44,13 @@ class Tetris:
         if self.current_block is not None:
             c, r = self.current_block['cr']
             new_cr = [c + 1, r]
+            if self.canvas.is_valid_position(self.current_block,new_cr):
+                self.current_block['cr'] = new_cr
+
+    def move_down(self,event):
+        if self.current_block is not None:
+            c, r = self.current_block['cr']
+            new_cr =[c,r+1]
             if self.canvas.is_valid_position(self.current_block,new_cr):
                 self.current_block['cr'] = new_cr
 
