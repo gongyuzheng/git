@@ -12,6 +12,10 @@ class Tetris:
         self.window.bind("<Right>", self.move_right)
         self.window.bind("<Down>",self.move_down)
 
+        #12.10
+        self.window.bind("<Up>",self.xuan_z)
+
+
     def refresh(self):
         self.canvas.canvas.delete("all")  # 先清空所有的内容
         self.canvas.draw_background(self.canvas.canvas)  # 重新绘制画板
@@ -54,6 +58,19 @@ class Tetris:
             if self.canvas.is_valid_position(self.current_block,new_cr):
                 self.current_block['cr'] = new_cr
 
+    #12.10
+    def xuan_z(self,event):
+        if self.current_block is not None:
+            plist=self.current_block['pattern_list']
+            new_list=[]
+            for i,j in plist:
+                temp=i
+                i=-j
+                j=temp
+                new_list.append((i,j))
+        self.current_block['pattern_list']=new_list
+
+    
     def run(self):
         self.refresh()
         self.window.mainloop()
