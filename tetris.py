@@ -60,16 +60,20 @@ class Tetris:
 
     #12.10
     def xuan_z(self,event):
-        if self.current_block is not None:
-            plist=self.current_block['pattern_list']
-            new_list=[]
-            for i,j in plist:
-                temp=i
-                i=-j
-                j=temp
-                new_list.append((i,j))
-        self.current_block['pattern_list']=new_list
-
+        if self.current_block is None:
+            return
+        else:
+            cells = self.current_block['pattern_list']  #取出各个方块类型的坐标
+            cs = [c for c,r in cells]  #将列坐标取出
+            rs = [r for c,r in cells]  #将行坐标取出
+            center_x = (min(cs) + max(cs)) // 2  #求方块的中心列坐标
+            center_y = (min(rs) + max(rs)) // 2  #求方块的中心行坐标
+            old_shape = cells #记录方块原来位置
+            new_shape = [(-(r - center_y) + center_x,(c - center_x) + center_y) for c,r in old_shape]
+            self.current_block['pattern_list'] = new_shape  #记录新方块位置
+            if not self.canvas.is_valid_position(self.current_block,self.current_block['cr']):
+                self.current_block['pattern_list'] = old_shape
+                #如果新的位置不满足越界，不满足碰撞条件，则回到老的位置
     
     def run(self):
         self.refresh()
