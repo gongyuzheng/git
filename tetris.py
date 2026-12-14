@@ -57,8 +57,7 @@ class Tetris:
             new_cr =[c,r+1]
             if self.canvas.is_valid_position(self.current_block,new_cr):
                 self.current_block['cr'] = new_cr
-
-    #12.10
+    
     def xuan_z(self,event):
         if self.current_block is None:
             return
@@ -69,12 +68,19 @@ class Tetris:
             center_x = (min(cs) + max(cs)) // 2  #求方块的中心列坐标
             center_y = (min(rs) + max(rs)) // 2  #求方块的中心行坐标
             old_shape = cells #记录方块原来位置
-            new_shape = [(-(r - center_y) + center_x,(c - center_x) + center_y) for c,r in old_shape]
-            self.current_block['pattern_list'] = new_shape  #记录新方块位置
-            if not self.canvas.is_valid_position(self.current_block,self.current_block['cr']):
-                self.current_block['pattern_list'] = old_shape
-                #如果新的位置不满足越界，不满足碰撞条件，则回到老的位置
-    
+            new_list = [(-(r - center_y) + center_x,(c - center_x) + center_y) for c,r in old_shape]            
+            if not self.canvas.is_xuan(self.current_block['cr'][0],new_list):
+            #触发旋转穿墙，调整原点位置，分左右两种穿墙情况
+                c=self.current_block['cr'][0]
+                if c<10:
+                    while self.canvas.is_xuan(c,new_list) != True:
+                        c+=1
+                else:
+                    while self.canvas.is_xuan(c,new_list) != True:
+                        c-=1
+                self.current_block['cr'][0]=c
+            self.current_block['pattern_list'] = new_list  #记录新方块位置
+            
     def run(self):
         self.refresh()
         self.window.mainloop()
@@ -83,10 +89,17 @@ class Tetris:
 if __name__ == "__main__":
     game = Tetris()  #实例化Tetris类
     game.run()
+    
 
 
 
 
+
+
+
+ 
+
+ 
 
 
 
