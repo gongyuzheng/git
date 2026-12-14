@@ -65,8 +65,19 @@ class Canvas:
             #原点移动后其他方块的新坐标
             if new_c >= config.column or new_c < 0 or new_r >= config.row or new_r < 0:
                 return False
-            #但凡有一个越界，直接返回false
+            #c,r坐标有越界，直接返回false
             
         return True#遍历完所有方块没问题后，返回true
 
+    #12.13
+    def is_xuan(self, column,new_list):
+        # 判断方块旋转后，是否仍在棋盘范围内
+            for block_c,block_r in new_list:
+                new_c = block_c + column
+                #原点移动后其他方块的新坐标
+                if new_c >= config.column or new_c < 0:
+                    return False
+                #c,r坐标有越界，直接返回false
+                
+            return True#遍历完所有方块没问题后，返回true
     
