@@ -16,6 +16,10 @@ class Tetris:
         self.window.bind("<Up>",self.xuan_z)
         self.init_board()
 
+        #12.15添加得分功能
+        self.score = 0
+        self.window.title("俄罗斯方块得分：0")
+
 
     def refresh(self):
         self.canvas.canvas.delete("all")  # 先清空所有的内容
@@ -39,6 +43,12 @@ class Tetris:
             else:
                 self.fix_block()
                 #不允许下落的记录到棋盘上
+
+                #12.15新添加得分
+                lines = self.clear_block()
+                self.score += lines * 100
+                self.window.title("俄罗斯方块得分：" + str(self.score))
+
                 self.current_block = None
         self.window.update()
         self.window.after(config.time_update,self.refresh)
@@ -112,8 +122,31 @@ class Tetris:
             #该函数用来将那些应该停住的方块记录到上面生成的棋盘中
             positions = self.get_block_positions()
 
+            
             for c,r in positions:
                 self.board[r][c] = 1
+
+
+    def clear_block(self):
+                new_board = []  #创建新的画板来保存留下来的行
+                for row in self.board:
+                     has_empty = False
+                     for cell in row:
+                          if cell == 0:
+                               has_empty = True
+                               break
+                     if has_empty:
+                          new_board.append(row)
+
+                cleared = config.row - len(new_board)  #记录需要消除的行数
+                for blank_range in range(cleared):
+                    new_row = [0] * config.column
+                    new_board.insert(0,new_row) #将新的空行加在画板的最上方
+                self.board = new_board
+                return cleared 
+                         
+
+            
     def is_board_collision(self,dc,dr):
             #该函数用来测试如果方块进行dc或者dr的移动操作后方块之间会不会发生碰撞，以及会不会出界的问题，true表示会出，false则不会
             positions = self.get_block_positions()
